@@ -1,0 +1,16 @@
+{
+  "bank": "akbank",
+  "merchantUser": "testUser",
+  "merchantPassword": "testPass",
+  "merchantId": "100100000",
+  "merchantStorekey": "123456",
+  "testMode": true,
+  "amount": "100.00",
+  "currency": "TRY",
+  "transactionId": "ORDER-12345",
+  "md": "435508:0694E6B1E44D3BABB0E0A6B0B93B97A4E1F87BE48C2D0089FA574F26865E5D61:4333:##100100000",
+  "xid": "MDAwMDAwMDAwMDAwMDAwMDQ5Mjk=",
+  "eci": "05",
+  "cavv": "AAABBDYJggAAAAAlIIBBEAAAAA==",
+  "mdStatus": "1"
+}

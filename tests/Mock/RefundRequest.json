@@ -1,0 +1,10 @@
+{
+  "bank": "akbank",
+  "merchantUser": "testUser",
+  "merchantPassword": "testPass",
+  "merchantId": "100100000",
+  "testMode": true,
+  "transactionReference": "22302MsqJ11025",
+  "amount": "50.00",
+  "currency": "TRY"
+}

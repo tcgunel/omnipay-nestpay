@@ -1,0 +1,21 @@
+{
+  "bank": "akbank",
+  "merchantUser": "testUser",
+  "merchantPassword": "testPass",
+  "merchantId": "100100000",
+  "merchantStorekey": "123456",
+  "testMode": true,
+  "amount": "100.00",
+  "currency": "TRY",
+  "transactionId": "ORDER-12345",
+  "installment": "1",
+  "secure": false,
+  "card": {
+    "number": "4355084355084358",
+    "expiryYear": "2030",
+    "expiryMonth": "12",
+    "cvv": "000",
+    "firstName": "Test",
+    "lastName": "User"
+  }
+}

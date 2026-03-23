@@ -1,0 +1,20 @@
+HTTP/1.1 200 OK
+Server: Apache-Coyote/1.1
+Content-Type: text/xml;charset=ISO-8859-9
+Content-Length: 512
+
+<CC5Response>
+  <OrderId>ORDER-12345</OrderId>
+  <GroupId>ORDER-12345</GroupId>
+  <Response>Approved</Response>
+  <AuthCode>P34099</AuthCode>
+  <HostRefNum>325600266500</HostRefNum>
+  <ProcReturnCode>00</ProcReturnCode>
+  <TransId>22302MsqJ11030</TransId>
+  <ErrMsg></ErrMsg>
+  <Extra>
+    <SETTLEID>2457</SETTLEID>
+    <TRXDATE>20230101 12:05:00</TRXDATE>
+    <NUMCODE>00</NUMCODE>
+  </Extra>
+</CC5Response>

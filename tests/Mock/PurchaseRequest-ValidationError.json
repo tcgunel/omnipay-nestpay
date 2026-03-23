@@ -1,0 +1,8 @@
+{
+  "bank": "akbank",
+  "merchantUser": "testUser",
+  "merchantPassword": "testPass",
+  "merchantId": "100100000",
+  "testMode": true,
+  "secure": false
+}

@@ -1,0 +1,69 @@
+{
+    "name": "tcgunel/omnipay-nestpay",
+    "type": "library",
+    "description": "Omnipay extension for NestPay (Asseco) - Supports 12 Turkish banks",
+    "keywords": [
+        "nestpay",
+        "asseco",
+        "omnipay",
+        "payment",
+        "gateway",
+        "3d secure",
+        "akbank",
+        "isbank",
+        "halkbank",
+        "ziraat",
+        "teb",
+        "finansbank",
+        "ingbank",
+        "turkiyefinans",
+        "sekerbank",
+        "anadolubank",
+        "cardplus",
+        "alternatifbank"
+    ],
+    "homepage": "https://github.com/tcgunel/omnipay-nestpay",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Tolga Can Günel",
+            "email": "tlgcngnl@gmail.com"
+        },
+        {
+            "name": "Omnipay Contributors",
+            "homepage": "https://github.com/tcgunel/omnipay-nestpay/contributors"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Omnipay\\Nestpay\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Omnipay\\Nestpay\\Tests\\": "tests"
+        }
+    },
+    "require": {
+        "php": "^7.4|^8.0",
+        "league/omnipay": "^3",
+        "ext-simplexml": "*",
+        "ext-dom": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9",
+        "omnipay/tests": "^4",
+        "brianium/paratest": "*",
+        "fzaninotto/faker": "*",
+        "http-interop/http-factory-guzzle": "^1.2",
+        "laravel/pint": "^1.0",
+        "phpstan/phpstan": "^1.0"
+    },
+    "scripts": {
+        "test": "vendor/bin/paratest --processes 6",
+        "test-coverage": "vendor/bin/phpunit --coverage-html coverage",
+        "analyse": "vendor/bin/phpstan analyse",
+        "lint": "vendor/bin/pint",
+        "lint-check": "vendor/bin/pint --test"
+    }
+}
