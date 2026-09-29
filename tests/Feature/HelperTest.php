@@ -133,4 +133,81 @@ class HelperTest extends TestCase
             Helper::hash3D($params2, $storekey)
         );
     }
+
+    /**
+     * Official "NestPay Hash Version 3" documentation (v2.1) example:
+     * the hash covers every posted parameter, sorted A-Z, separators
+     * escaped, storeKey appended last.
+     */
+    public function test_hash_3d_matches_nestpay_documentation_example(): void
+    {
+        $params = [
+            'amount' => '95.93',
+            'BillToCompany' => 'billToCompany',
+            'BillToName' => 'name',
+            'callbackUrl' => 'http://localhost:8080/SampleCodeJSPTest/GateResponseControl.jsp',
+            'clientId' => '100200127',
+            'currency' => '949',
+            'failUrl' => 'http://localhost:8080/SampleCodeJSPTest/GenericVer3ResponseHandler',
+            'hashAlgorithm' => 'ver3',
+            'Instalment' => '',
+            'lang' => 'tr',
+            'okurl' => 'http://localhost:8080/SampleCodeJSPTest/GenericVer3ResponseHandler',
+            'refreshTime' => '5',
+            'rnd' => '87954458746',
+            'storeType' => '3D',
+            'TranType' => 'Auth',
+        ];
+
+        // Plaintext from the documentation, p.7 (storeKey TEST1234 appended).
+        $plaintext = '95.93|billToCompany|name|http://localhost:8080/SampleCodeJSPTest/GateResponseControl.jsp|100200127|949|http://localhost:8080/SampleCodeJSPTest/GenericVer3ResponseHandler|ver3||tr|http://localhost:8080/SampleCodeJSPTest/GenericVer3ResponseHandler|5|87954458746|3D|Auth|TEST1234';
+
+        self::assertSame(
+            base64_encode(hash('sha512', $plaintext, true)),
+            Helper::hash3D($params, 'TEST1234')
+        );
+    }
+
+    public function test_hash_3d_escapes_separators_in_values(): void
+    {
+        $params = [
+            'oid' => 'ORDER-256712jbs\j6b|',
+        ];
+
+        $plaintext = 'ORDER-256712jbs\\\\j6b\\|' . '|STOREKEY';
+
+        self::assertSame(
+            base64_encode(hash('sha512', $plaintext, true)),
+            Helper::hash3D($params, 'STOREKEY')
+        );
+    }
+
+    public function test_hash_3d_excludes_hash_encoding_and_countdown(): void
+    {
+        $params = [
+            'amount' => '10.00',
+            'oid' => 'ORDER-1',
+        ];
+
+        $withExtras = [
+            'hash' => 'should-not-be-hashed',
+            'encoding' => 'UTF-8',
+            'countdown' => '30',
+            'oid' => 'ORDER-1',
+            'amount' => '10.00',
+        ];
+
+        self::assertSame(
+            Helper::hash3D($params, 'KEY'),
+            Helper::hash3D($withExtras, 'KEY')
+        );
+    }
+
+    public function test_random_number(): void
+    {
+        $number = Helper::randomNumber();
+
+        self::assertMatchesRegularExpression('/^\d{20}$/', $number);
+        self::assertNotSame(Helper::randomNumber(), $number);
+    }
 }

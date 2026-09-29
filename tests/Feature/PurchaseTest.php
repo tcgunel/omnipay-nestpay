@@ -116,6 +116,20 @@ class PurchaseTest extends TestCase
         self::assertSame('ver3', $data['hashAlgorithm']);
         self::assertNotEmpty($data['hash']);
         self::assertNotEmpty($data['rnd']);
+        self::assertMatchesRegularExpression('/^\d+$/', (string) $data['rnd']);
+
+        // Hash Version 3 must cover every parameter posted to the gate,
+        // excluding `hash` itself (NestPay Hash Version 3 doc, section 2.1).
+        $hashable = $data;
+        unset($hashable['hash']);
+        ksort($hashable, SORT_STRING | SORT_FLAG_CASE);
+
+        $plaintext = implode(
+            '|',
+            array_map(static fn (mixed $value): string => (string) $value, array_values($hashable))
+        ) . '|123456';
+
+        self::assertSame(base64_encode(hash('sha512', $plaintext, true)), $data['hash']);
     }
 
     public function test_purchase_3d_response_is_redirect(): void

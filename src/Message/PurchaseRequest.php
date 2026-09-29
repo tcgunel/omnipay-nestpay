@@ -61,22 +61,7 @@ class PurchaseRequest extends RemoteAbstractRequest
     protected function get3DData(): array
     {
         $orderId = $this->getOrderId() ?? $this->getTransactionId();
-        $amount = $this->getAmount();
-        $currency = $this->getCurrencyNumeric();
         $installment = $this->getInstallment();
-        $rnd = microtime();
-
-        $hashParams = [
-            'clientid' => $this->getMerchantId(),
-            'amount' => $amount,
-            'islemtipi' => 'Auth',
-            'oid' => $orderId,
-            'okUrl' => $this->getReturnUrl(),
-            'failUrl' => $this->getCancelUrl(),
-            'rnd' => $rnd,
-        ];
-
-        $hash = Helper::hash3D($hashParams, $this->getMerchantStorekey());
 
         $data = [
             'pan' => $this->getCardAttribute('getNumber'),
@@ -84,22 +69,25 @@ class PurchaseRequest extends RemoteAbstractRequest
             'Ecom_Payment_Card_ExpDate_Year' => $this->getCard() ? substr($this->getCard()->getExpiryYear(), -2) : null,
             'Ecom_Payment_Card_ExpDate_Month' => $this->getCard() ? str_pad((string) $this->getCard()->getExpiryMonth(), 2, '0', STR_PAD_LEFT) : null,
             'clientid' => $this->getMerchantId(),
-            'amount' => $amount,
+            'amount' => $this->getAmount(),
             'oid' => $orderId,
             'okUrl' => $this->getReturnUrl(),
             'failUrl' => $this->getCancelUrl(),
-            'rnd' => $rnd,
+            'rnd' => Helper::randomNumber(),
             'storetype' => '3d',
             'lang' => 'tr',
-            'currency' => $currency,
+            'currency' => $this->getCurrencyNumeric(),
             'islemtipi' => 'Auth',
             'hashAlgorithm' => 'ver3',
-            'hash' => $hash,
         ];
 
         if ($installment && (int) $installment > 1) {
             $data['taksit'] = $installment;
         }
+
+        // Hash Version 3 covers every parameter posted to the gate (except
+        // `hash`/`encoding`), so the hash is computed from the complete form.
+        $data['hash'] = Helper::hash3D($data, $this->getMerchantStorekey());
 
         return $data;
     }

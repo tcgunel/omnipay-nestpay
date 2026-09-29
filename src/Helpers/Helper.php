@@ -88,20 +88,60 @@ class Helper
     }
 
     /**
-     * Generate 3D Secure hash (ver3 algorithm).
+     * Generate the 3D Secure request hash (Hash Version 3) per the NestPay
+     * "Hash Version 3" specification:
      *
-     * Hash = base64(sha512(sorted_params_pipe_separated + "|" + storekey))
+     * - Every parameter posted to the gate takes part in the hash; `hash`,
+     *   `encoding` and `countdown` are excluded.
+     * - Parameter names are sorted alphabetically (case-insensitive) and their
+     *   values are joined with "|". Empty values are still included.
+     * - Inside a value, "\" is escaped as "\\" and "|" as "\|".
+     * - The store key is appended after a final "|".
+     * - Result: base64(sha512(data)).
      *
-     * @param array<string, string> $params Parameters to hash (will be sorted by key)
+     * @param array<string, mixed> $params Parameters to hash (will be sorted by key)
      * @param string $storekey Merchant store key
      * @return string
      */
     public static function hash3D(array $params, string $storekey): string
     {
-        ksort($params, SORT_NATURAL | SORT_FLAG_CASE);
+        $params = array_filter(
+            $params,
+            static fn (mixed $value, string $key): bool => ! in_array(strtolower($key), ['hash', 'encoding', 'countdown'], true),
+            ARRAY_FILTER_USE_BOTH
+        );
 
-        $hashString = implode('|', array_values($params)) . '|' . $storekey;
+        ksort($params, SORT_STRING | SORT_FLAG_CASE);
+
+        $values = array_map(
+            static fn (mixed $value): string => self::escapeHashValue((string) $value),
+            array_values($params)
+        );
+
+        $hashString = implode('|', $values) . '|' . $storekey;
 
         return base64_encode(hash('sha512', $hashString, true));
+    }
+
+    /**
+     * Escape a parameter value for the Hash Version 3 data string.
+     */
+    private static function escapeHashValue(string $value): string
+    {
+        return str_replace(['\\', '|'], ['\\\\', '\\|'], $value);
+    }
+
+    /**
+     * Generate a random, digits-only value for the `rnd` parameter.
+     */
+    public static function randomNumber(int $length = 20): string
+    {
+        $value = '';
+
+        for ($i = 0; $i < $length; $i++) {
+            $value .= (string) random_int(0, 9);
+        }
+
+        return $value;
     }
 }
